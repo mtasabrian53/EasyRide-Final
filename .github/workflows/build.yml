@@ -15,18 +15,23 @@ jobs:
       - run: npm install
       - run: npx cap sync android || npx cap add android && npx cap sync android
       - run: pip install Pillow
-      - name: Force yellow icon
+      - name: Force yellow icon - kill adaptive icon
         run: |
           python3 -c "
           from PIL import Image
-          import os
+          import os, glob, shutil
           src = Image.open('assets/icon.png').convert('RGBA')
+          # 1. Delete adaptive icon that was overriding our PNG
+          for f in glob.glob('android/app/src/main/res/mipmap-anydpi-v26/*'):
+              os.remove(f)
+          # 2. Overwrite ALL mipmap PNGs
           sizes = {'mipmap-mdpi':48,'mipmap-hdpi':72,'mipmap-xhdpi':96,'mipmap-xxhdpi':144,'mipmap-xxxhdpi':192}
           for folder, size in sizes.items():
               p = f'android/app/src/main/res/{folder}'
               os.makedirs(p, exist_ok=True)
               src.resize((size,size)).save(f'{p}/ic_launcher.png')
               src.resize((size,size)).save(f'{p}/ic_launcher_round.png')
+              src.resize((size,size)).save(f'{p}/ic_launcher_foreground.png')
           print('icons done')
           "
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
