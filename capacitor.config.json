@@ -1,0 +1,6 @@
+{
+  "appId": "com.easyride.app",
+  "appName": "EasyRide",
+  "webDir": "www",
+  "server": {"androidScheme": "https"}
+}
