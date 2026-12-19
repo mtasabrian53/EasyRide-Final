@@ -14,6 +14,7 @@ jobs:
           java-version: 17
       - run: npm install
       - run: npx cap sync android || npx cap add android && npx cap sync android
+      - run: pip install Pillow
       - name: Force yellow icon
         run: |
           python3 -c "
